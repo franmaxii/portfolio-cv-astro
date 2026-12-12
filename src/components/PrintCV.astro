@@ -1,0 +1,142 @@
+---
+// CV apto para ATS: una sola columna, títulos estándar, texto plano y viñetas.
+// Solo se ve al imprimir; de acá sale public/cv-franco-barrionuevo.pdf.
+import { perfil, experiencia, proyectos, estados, habilidades, idiomas, formacion, actualizado } from '../data/cv';
+
+// "Cómo trabajo" en 3 líneas: los 6 pasos del método, unidos de a dos.
+const pasos = perfil.metodo.pasos;
+const metodo = [0, 2, 4].map((i) => `${pasos[i].paso}: ${pasos[i].detalle.replace(/\.$/, '')}. ${pasos[i + 1].paso}: ${pasos[i + 1].detalle}`);
+const listar = (grupos: { grupo: string; items: string[] }[]) => grupos.map((g) => `${g.grupo} (${g.items.join(', ')})`).join('; ');
+---
+
+<article class="print-cv">
+	<header class="pcv-head">
+		<h1>{perfil.nombre}</h1>
+		<p class="pcv-title">{perfil.titulo}</p>
+		<p>Remoto · {perfil.ubicacion} (GMT-3) | {perfil.email} | {perfil.telefono}</p>
+		<p>LinkedIn: {perfil.linkedinUrl} | GitHub: {perfil.githubUrl} | Sitio: {perfil.cvUrl}</p>
+	</header>
+
+	<section>
+		<h2>Perfil profesional</h2>
+		<p>{perfil.resumen}</p>
+	</section>
+
+	<section>
+		<h2>Cómo trabajo</h2>
+		<ul>
+			{metodo.map((m) => <li>{m}</li>)}
+		</ul>
+	</section>
+
+	<section>
+		<h2>Proyectos destacados</h2>
+		{proyectos.map((p) => (
+			<div class="pcv-item">
+				<h3>{p.nombre} ({p.url})</h3>
+				<p class="pcv-meta">{estados[p.estado].es} | {p.fecha}</p>
+				<p>{p.resumen}</p>
+				<p><strong>Rol:</strong> {p.miParte.join(' ')} {p.parteAgente}</p>
+				<p><strong>Con qué corre:</strong> {p.stack.join(', ')}.</p>
+			</div>
+		))}
+	</section>
+
+	<section>
+		<h2>Experiencia laboral</h2>
+		{experiencia.map((e) => (
+			<div class="pcv-item">
+				<h3>{e.puesto}</h3>
+				<p class="pcv-meta">{e.empresa} | {e.fecha}</p>
+				<ul>
+					{e.logros.map((l) => <li>{l}</li>)}
+				</ul>
+			</div>
+		))}
+	</section>
+
+	<section>
+		<h2>Habilidades</h2>
+		<p><strong>Uso y defiendo:</strong> {listar(habilidades.defiendo)}.</p>
+		<p><strong>Implementado con agente de IA:</strong> {listar(habilidades.conAgente)}.</p>
+	</section>
+
+	<section>
+		<h2>Idiomas</h2>
+		<p>{idiomas.map((i) => `${i.idioma}: ${i.nivel.toLowerCase()}`).join(' | ')}</p>
+	</section>
+
+	<section>
+		<h2>Educación</h2>
+		{formacion.map((f) => (
+			<p><strong>{f.titulo}</strong> | {f.lugar} | {f.estado}</p>
+		))}
+	</section>
+
+	<p class="pcv-foot">Actualizado: {actualizado.toLowerCase()}</p>
+</article>
+
+<style is:global>
+	@media print {
+		.print-cv {
+			font-family: Arial, Helvetica, sans-serif;
+			color: #000;
+			font-size: 10pt;
+			line-height: 1.35;
+		}
+		.print-cv h1 {
+			font-size: 20pt;
+			font-weight: 700;
+			margin: 0;
+		}
+		.pcv-title {
+			font-size: 12pt;
+			font-weight: 700;
+			margin: 2px 0 4px !important;
+		}
+		.pcv-head {
+			padding-bottom: 6px;
+			border-bottom: 1.5px solid #000;
+		}
+		.pcv-head p {
+			margin: 0;
+			font-size: 9.5pt;
+		}
+		.print-cv h2 {
+			margin: 12px 0 5px;
+			padding-bottom: 2px;
+			border-bottom: 1px solid #000;
+			font-size: 12pt;
+			font-weight: 700;
+			text-transform: uppercase;
+		}
+		.print-cv h3 {
+			margin: 0;
+			font-size: 10.5pt;
+			font-weight: 700;
+		}
+		.pcv-meta {
+			font-style: italic;
+		}
+		.print-cv p {
+			margin: 0 0 3px;
+		}
+		.pcv-item {
+			margin-bottom: 8px;
+			break-inside: avoid;
+		}
+		.print-cv ul {
+			margin: 2px 0 3px 18px;
+			padding: 0;
+			list-style: disc;
+		}
+		.print-cv li {
+			margin-bottom: 1px;
+		}
+		.pcv-foot {
+			margin-top: 10px !important;
+			font-size: 8.5pt;
+			color: #444;
+		}
+	}
+</style>

@@ -1,4 +1,2 @@
 User-agent: *
 Allow: /
-
-Sitemap: https://francobarrionuevo.cv/sitemap-index.xml

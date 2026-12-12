@@ -1,75 +1,77 @@
 ---
 import '../styles/global.css';
+import { perfil, habilidades } from '../data/cv';
 
 interface Props {
-	title: string;
+	lang?: 'es' | 'en';
+	title?: string;
 	description?: string;
-	/** URL canónica absoluta del sitio */
-	site?: string;
+	/** Rutas de la misma página en cada idioma (para hreflang) */
+	alternates?: { es: string; en: string };
 	/** Imagen para previsualización al compartir (ruta desde /public) */
 	ogImage?: string;
 }
 
-const {
-	title,
-	description = 'Franco Barrionuevo — Técnico de Soporte IT (N1/N2) y Automatización de Procesos. Linux, Windows, redes TCP/IP, GLPI/ITSM, n8n, Python y Agentes de IA. Basado en Carapachay, Buenos Aires.',
-	site = 'https://francobarrionuevo.cv',
-	ogImage = '/og.png',
-} = Astro.props;
+const textos = {
+	es: {
+		title: `${perfil.nombre} | ${perfil.titulo}`,
+		description: `${perfil.nombre}, ${perfil.titulo}. n8n, WhatsApp (Evolution API), Docker y APIs de LLM. Proyectos en producción: Atomyco y Changas.cv. ${perfil.modalidad}, ${perfil.ubicacion}.`,
+		locale: 'es_AR',
+	},
+	en: {
+		title: `${perfil.nombre} | ${perfil.tituloEn}`,
+		description: `${perfil.nombre}, ${perfil.tituloEn}. n8n, WhatsApp (Evolution API), Docker and LLM APIs. Remote from Buenos Aires, Argentina (GMT-3). Working language: Spanish.`,
+		locale: 'en_US',
+	},
+};
 
+const { lang = 'es', alternates = { es: '/', en: '/en/' }, ogImage = '/og-v2.png' } = Astro.props;
+const title = Astro.props.title ?? textos[lang].title;
+const description = Astro.props.description ?? textos[lang].description;
+
+const site = Astro.site ?? new URL(perfil.cvUrl);
 const canonical = new URL(Astro.url.pathname, site).href;
 const ogImageUrl = new URL(ogImage, site).href;
+const altEs = new URL(alternates.es, site).href;
+const altEn = new URL(alternates.en, site).href;
+
+// Palabras clave: solo lo que Franco puede defender, más las del título.
+const knowsAbout = ['IA aplicada', 'LLM', 'Automatización', ...habilidades.defiendo.flatMap((g) => g.items)];
 
 const person = {
 	'@context': 'https://schema.org',
 	'@type': 'Person',
-	name: 'Franco Barrionuevo',
-	jobTitle: 'IT Support & Automation Engineer',
-	email: 'mailto:franmaxii@hotmail.com',
-	url: site,
+	name: perfil.nombre,
+	jobTitle: lang === 'en' ? perfil.tituloEn : perfil.titulo,
+	email: `mailto:${perfil.email}`,
+	url: site.href,
 	address: {
 		'@type': 'PostalAddress',
-		addressLocality: 'Carapachay',
 		addressRegion: 'Buenos Aires',
 		addressCountry: 'AR',
 	},
-	sameAs: [
-		'https://www.linkedin.com/in/franco-maximiliano-barrionuevo/',
-		'https://github.com/franmaxii',
-		'https://franmaxi.dev',
-	],
-	knowsAbout: [
-		'IT Support',
-		'Troubleshooting N1/N2',
-		'Linux',
-		'Windows',
-		'Redes TCP/IP',
-		'GLPI',
-		'ITSM',
-		'Automatización n8n',
-		'Python',
-		'Agentes de IA',
-	],
+	sameAs: [perfil.linkedinUrl, perfil.githubUrl],
+	knowsAbout,
 };
 ---
 
 <!doctype html>
-<html lang="es">
+<html lang={lang}>
 	<head>
 		<meta charset="UTF-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
 		<meta name="color-scheme" content="dark" />
-		<meta name="theme-color" content="#060B14" />
+		<meta name="theme-color" content="#0d0d0c" />
 		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
 		<link rel="canonical" href={canonical} />
+		<link rel="alternate" hreflang="es" href={altEs} />
+		<link rel="alternate" hreflang="en" href={altEn} />
+		<link rel="alternate" hreflang="x-default" href={altEs} />
 
 		<title>{title}</title>
 		<meta name="description" content={description} />
-		<meta name="author" content="Franco Barrionuevo" />
-		<meta
-			name="keywords"
-			content="Soporte IT, Help Desk, Troubleshooting N1 N2, Administración de sistemas, Linux, Windows, Redes TCP/IP, VPN, SSH, GLPI, ITSM, ITIL, SLA, Automatización, n8n, Python, Bash, Agentes de IA, Buenos Aires"
-		/>
+		<meta name="author" content={perfil.nombre} />
+		<meta name="keywords" content={knowsAbout.join(', ')} />
 
 		<!-- Open Graph -->
 		<meta property="og:type" content="profile" />
@@ -77,7 +79,9 @@ const person = {
 		<meta property="og:description" content={description} />
 		<meta property="og:url" content={canonical} />
 		<meta property="og:image" content={ogImageUrl} />
-		<meta property="og:locale" content="es_AR" />
+		<meta property="og:image:width" content="1200" />
+		<meta property="og:image:height" content="630" />
+		<meta property="og:locale" content={textos[lang].locale} />
 		<meta property="profile:first_name" content="Franco" />
 		<meta property="profile:last_name" content="Barrionuevo" />
 
@@ -87,17 +91,10 @@ const person = {
 		<meta name="twitter:description" content={description} />
 		<meta name="twitter:image" content={ogImageUrl} />
 
-		<!-- Fuentes -->
-		<link rel="preconnect" href="https://fonts.googleapis.com" />
-		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-		<link
-			href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Space+Grotesk:wght@500;600;700&display=swap"
-			rel="stylesheet"
-		/>
-
 		<script is:inline type="application/ld+json" set:html={JSON.stringify(person)} />
+		<script is:inline>document.documentElement.classList.add('js');</script>
 	</head>
-	<body class="bg-[#060B14] text-slate-300 print:bg-white print:text-black">
+	<body class="print:bg-white print:text-black">
 		<slot />
 	</body>
 </html>

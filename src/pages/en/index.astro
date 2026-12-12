@@ -1,0 +1,112 @@
+---
+// Short English page. All text comes from src/data/cv.ts (perfil, proyectos, estados, en).
+import Layout from '../../layouts/Layout.astro';
+import { Image } from 'astro:assets';
+import perfilImg from '../../assets/foto.png';
+import { perfil, proyectos, estados, en } from '../../data/cv';
+
+const cvPdf = '/cv-franco-barrionuevo.pdf';
+const n2 = (i: number) => String(i + 1).padStart(2, '0');
+
+const wrap = 'mx-auto w-full max-w-[1400px] px-5 md:px-10';
+const btn = 'inline-flex items-center gap-2.5 px-5 py-3.5 text-[15px] font-semibold transition-colors';
+const ext = { target: '_blank', rel: 'noopener noreferrer' };
+const arrow = 'M3 11 11 3M4.5 3H11v6.5';
+---
+
+<Layout lang="en">
+	<header class="fixed inset-x-0 top-0 z-40 border-b border-line bg-ink/85 backdrop-blur-md">
+		<div class:list={[wrap, 'flex h-16 items-center justify-between gap-6']}>
+			<a href="/en/" class="flex items-center gap-3 no-underline" aria-label="Franco Barrionuevo, home">
+				<span class="display grid size-9 place-items-center bg-bone pt-[3px] text-[22px] text-ink">FB</span>
+				<span class="hidden text-sm font-semibold sm:block">{perfil.nombre}</span>
+			</a>
+			<a href="/" hreflang="es" lang="es" class="label border border-line px-3.5 py-2.5 transition-colors hover:border-bone" aria-label="Versión en español">ES</a>
+		</div>
+	</header>
+
+	<main class="pt-24 pb-16 md:pt-28">
+		<div class={wrap}>
+			<p class="border-l-2 border-signal bg-ink-2 px-5 py-4 text-lg leading-relaxed font-semibold md:text-xl">{en.idioma}</p>
+
+			<div class="@container mt-10">
+				<div class="flex flex-col-reverse gap-5 sm:flex-row sm:items-end sm:justify-between sm:gap-6">
+					<h1 class="display text-[15cqi] sm:text-[11.5cqi]">
+						<span class="block">Franco</span>
+						<span class="block text-signal">Barrionuevo</span>
+					</h1>
+					<figure class="w-[24cqi] shrink-0 sm:w-[15cqi]">
+						<div class="aspect-[4/5] overflow-hidden bg-bone">
+							<Image src={perfilImg} alt={`Photo of ${perfil.nombre}`} widths={[240, 480]} sizes="(min-width: 1400px) 200px, (min-width: 640px) 15vw, 24vw" class="size-full scale-110 object-cover object-[center_30%] grayscale contrast-[1.15]" loading="eager" />
+						</div>
+					</figure>
+				</div>
+			</div>
+
+			<p class="mt-5 text-[clamp(1.5rem,3vw,2.5rem)] leading-[1.1] font-semibold [font-stretch:85%]">{perfil.tituloEn}</p>
+			<p class="label mt-4 flex flex-wrap items-center gap-x-5 gap-y-2 text-mute">
+				<span>{en.ubicacion}</span>
+				<span class="flex items-center gap-2.5 text-bone">
+					<span class="size-2 animate-pulse-dot rounded-full bg-green-400"></span>
+					{en.busqueda}
+				</span>
+			</p>
+
+			<div class="mt-10 grid gap-6 border-t border-line pt-10 lg:grid-cols-2 lg:gap-14">
+				<p class="text-lg leading-relaxed text-bone/85">{en.intro}</p>
+				<p class="text-lg leading-relaxed text-bone/85">{en.fuerte}</p>
+			</div>
+
+			<h2 class="display mt-20 text-[clamp(3rem,9vw,7rem)]">{en.proyectos}</h2>
+			<ol class="mt-6">
+				{proyectos.map((p, i) => (
+					<li>
+						<a href={p.url} {...ext} class="group grid grid-cols-[2.25rem_1fr_auto] gap-4 border-t border-line py-7 transition-colors last:border-b hover:bg-ink-2 md:grid-cols-[4rem_minmax(0,22rem)_1fr_auto] md:gap-8">
+							<span class="label pt-2 text-mute group-hover:text-signal">{n2(i)}</span>
+							<span>
+								<span class="display block text-[clamp(2.25rem,5vw,4rem)] transition-colors group-hover:text-signal">{p.nombre}</span>
+								<span class="label mt-2 flex items-center gap-2 text-[11px] text-mute">
+									<span class:list={['size-1.5 rounded-full', estados[p.estado].enLinea ? 'bg-green-400' : 'bg-mute']}></span>
+									{estados[p.estado].en}
+								</span>
+							</span>
+							<span class="col-span-2 col-start-2 leading-relaxed text-bone/80 md:col-span-1 md:col-start-auto md:pt-2">
+								{p.resumenEn}
+								<span class="mt-2 block text-sm text-mute">{p.dominio}</span>
+							</span>
+							<svg width="22" height="22" viewBox="0 0 14 14" class="row-start-1 mt-2 transition-transform group-hover:translate-x-1 group-hover:-translate-y-1 md:row-start-auto" style="grid-column: -2" aria-hidden="true"><path d={arrow} stroke="currentColor" stroke-width="1.6" fill="none" /></svg>
+						</a>
+					</li>
+				))}
+			</ol>
+
+			<h2 class="display mt-20 text-[clamp(3rem,9vw,7rem)]">{en.contacto}</h2>
+			<ul class="mt-6">
+				{[
+					{ label: 'Email', valor: perfil.email, href: `mailto:${perfil.email}` },
+					{ label: 'LinkedIn', valor: 'franco-maximiliano-barrionuevo', href: perfil.linkedinUrl },
+				].map((c) => (
+					<li>
+						<a href={c.href} {...(c.href.startsWith('mailto') ? {} : ext)} class="group grid grid-cols-[6rem_1fr_auto] items-center gap-4 border-t border-line py-6 transition-colors last:border-b hover:text-signal md:grid-cols-[10rem_1fr_auto]">
+							<span class="label text-mute">{c.label}</span>
+							<span class="truncate text-[clamp(1.25rem,3vw,2.25rem)] font-semibold [font-stretch:85%]">{c.valor}</span>
+							<svg width="22" height="22" viewBox="0 0 14 14" class="transition-transform group-hover:translate-x-1 group-hover:-translate-y-1" aria-hidden="true"><path d={arrow} stroke="currentColor" stroke-width="1.6" fill="none" /></svg>
+						</a>
+					</li>
+				))}
+			</ul>
+
+			<div class="mt-10 flex flex-wrap gap-3">
+				<a href={cvPdf} {...ext} class:list={[btn, 'bg-signal text-ink hover:bg-bone']}>{en.cv}</a>
+				<a href="/" hreflang="es" lang="es" class:list={[btn, 'border border-line text-bone hover:border-bone']}>{en.espanol} &rarr;</a>
+			</div>
+		</div>
+	</main>
+
+	<footer class="border-t border-line">
+		<div class:list={[wrap, 'label flex flex-wrap justify-between gap-4 py-8 text-[11px] text-mute']}>
+			<p>© 2026 {perfil.nombre}</p>
+			<p>{en.traduccion}</p>
+		</div>
+	</footer>
+</Layout>

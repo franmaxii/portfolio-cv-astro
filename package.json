@@ -12,8 +12,11 @@
     "astro": "astro"
   },
   "dependencies": {
+    "@fontsource-variable/archivo": "^5.3.1",
+    "@fontsource/ibm-plex-mono": "^5.3.2",
     "@tailwindcss/vite": "^4.2.4",
     "astro": "^6.2.2",
+    "sharp": "^0.35.6",
     "tailwindcss": "^4.2.4"
   }
 }
