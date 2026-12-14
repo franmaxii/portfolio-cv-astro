@@ -17,11 +17,11 @@ const arrow = 'M3 11 11 3M4.5 3H11v6.5';
 <Layout lang="en">
 	<header class="fixed inset-x-0 top-0 z-40 border-b border-line bg-ink/85 backdrop-blur-md">
 		<div class:list={[wrap, 'flex h-16 items-center justify-between gap-6']}>
-			<a href="/en/" class="flex items-center gap-3 no-underline" aria-label="Franco Barrionuevo, home">
+			<a href="/en/" class="flex items-center gap-3 no-underline">
 				<span class="display grid size-9 place-items-center bg-bone pt-[3px] text-[22px] text-ink">FB</span>
-				<span class="hidden text-sm font-semibold sm:block">{perfil.nombre}</span>
+				<span class="sr-only text-sm font-semibold sm:not-sr-only">{perfil.nombre}</span>
 			</a>
-			<a href="/" hreflang="es" lang="es" class="label border border-line px-3.5 py-2.5 transition-colors hover:border-bone" aria-label="Versión en español">ES</a>
+			<a href="/" hreflang="es" lang="es" class="label border border-line px-3.5 py-2.5 transition-colors hover:border-bone">ES<span class="sr-only">, versión en español</span></a>
 		</div>
 	</header>
 
@@ -45,7 +45,7 @@ const arrow = 'M3 11 11 3M4.5 3H11v6.5';
 
 			<p class="mt-5 text-[clamp(1.5rem,3vw,2.5rem)] leading-[1.1] font-semibold [font-stretch:85%]">{perfil.tituloEn}</p>
 			<p class="label mt-4 flex flex-wrap items-center gap-x-5 gap-y-2 text-mute">
-				<span>{en.ubicacion}</span>
+				<span>{en.ubicacion.replace(' (GMT-3)', '')} <span class="whitespace-nowrap">(GMT-3)</span></span>
 				<span class="flex items-center gap-2.5 text-bone">
 					<span class="size-2 animate-pulse-dot rounded-full bg-green-400"></span>
 					{en.busqueda}
@@ -74,7 +74,7 @@ const arrow = 'M3 11 11 3M4.5 3H11v6.5';
 								{p.resumenEn}
 								<span class="mt-2 block text-sm text-mute">{p.dominio}</span>
 							</span>
-							<svg width="22" height="22" viewBox="0 0 14 14" class="row-start-1 mt-2 transition-transform group-hover:translate-x-1 group-hover:-translate-y-1 md:row-start-auto" style="grid-column: -2" aria-hidden="true"><path d={arrow} stroke="currentColor" stroke-width="1.6" fill="none" /></svg>
+							<svg width="22" height="22" viewBox="0 0 14 14" class="col-end-[-1] row-start-1 mt-2 transition-transform group-hover:translate-x-1 group-hover:-translate-y-1 md:row-start-auto" aria-hidden="true"><path d={arrow} stroke="currentColor" stroke-width="1.6" fill="none" /></svg>
 						</a>
 					</li>
 				))}
